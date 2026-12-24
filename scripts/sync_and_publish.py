@@ -9,7 +9,7 @@ import shutil
 from pathlib import Path
 from urllib.parse import quote
 
-from inject_toolkit import inject_into_file
+from inject_toolkit import inject_into_file, ensure_noindex_all
 
 SRC = Path("/Users/vovo/Desktop/VOVO/財經投資")
 SITE = Path("/Users/vovo/Desktop/VOVO/財經投資/daily-finance-report-site")
@@ -532,6 +532,7 @@ h3{{font-size:0.95rem; margin:22px 0 12px; color:var(--sub); font-weight:600;}}
 if __name__ == "__main__":
     copied = sync_files()
     latest = build_index()
+    print(f"noindex added to {ensure_noindex_all()} page(s)")
     print(f"Copied {len(copied)} new/updated file(s):")
     for c in copied:
         print(" -", c)

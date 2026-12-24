@@ -54,6 +54,29 @@ def inject_into_file(path: Path) -> bool:
     return True
 
 
+NOINDEX = '<meta name="robots" content="noindex, nofollow">'
+
+
+def ensure_noindex_all() -> int:
+    """全站每個 HTML 加上「搜尋引擎不要收錄」標記(2026-12-24使用者要求)，可重複執行。
+    插在 <head> 之後；無 <head> 的片段檔插在最前面(DOCTYPE 之後)。
+    不用 robots.txt：專案網址下的 robots.txt 無效，且擋住爬蟲反而讀不到 noindex。
+    """
+    import re
+    n = 0
+    for f in SITE.rglob("*.html"):
+        with open(f, encoding="utf-8", newline="") as fh:
+            text = fh.read()
+        if NOINDEX in text:
+            continue
+        m = re.search(r"<head(\s[^>]*)?>", text, re.I) or re.match(r"\s*<!doctype[^>]*>", text, re.I)
+        i = m.end() if m else 0
+        with open(f, "w", encoding="utf-8", newline="") as fh:
+            fh.write(text[:i] + NOINDEX + text[i:])
+        n += 1
+    return n
+
+
 def backfill_all():
     changed = 0
     for sub in ["reports", "stocks", "research", "lectures"]:
