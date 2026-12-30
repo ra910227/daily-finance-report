@@ -7,6 +7,25 @@
      把資料同步到雲端，讓不同瀏覽器/裝置能看到同一份畫重點/筆記/星號評分（2026-09-10新增） */
 (function(){
   "use strict";
+  /* 2026-12-30：2027年度展望六篇併到同一資料夾，把舊網址的畫重點/已閱讀/星號搬到新網址 */
+  try{
+    [["JPM_2027年度展望", "261217_總體經濟_JPM2027年度展望學術報告.html"], ["JPM資管_2027年度投資展望", "261221_總體經濟_JPM資管2027年度投資展望學術報告.html"], ["UBS_2027年度展望", "261118_總體經濟_UBS2027年度展望學術報告.html"], ["BlackRock_2027年度展望", "261201_總體經濟_BlackRock2027年度展望學術報告.html"], ["GSAM_2027年度展望", "261203_總體經濟_GSAM2027年度展望學術報告.html"], ["三大評等機構_2027債券展望", "261224_總體經濟_三大評等機構2027債券展望學術報告.html"]].forEach(function(m){
+      var rel = [m[0], "2027年度展望"].map(function(d){ return "lectures/" + encodeURIComponent(d) + "/" + encodeURIComponent(m[1]); });
+      var root = location.pathname.replace(/(lectures\/.*|index\.html)$/, "");
+      var pairs = [["gsfox_hl:" + root + rel[0], "gsfox_hl:" + root + rel[1]]];
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (k && k.indexOf("gsfox_") === 0 && k.indexOf("gsfox_hl:") !== 0 && k.slice(-rel[0].length) === rel[0]){
+          pairs.push([k, k.slice(0, -rel[0].length) + rel[1]]);
+        }
+      }
+      pairs.forEach(function(p){
+        var v = localStorage.getItem(p[0]);
+        if (v !== null && localStorage.getItem(p[1]) === null) localStorage.setItem(p[1], v);
+      });
+    });
+  }catch(e){}
+
   var LS_HL = "gsfox_hl:" + location.pathname;
   var LS_STAR_PREFIX = "gsfox_star:";
   var LS_READ_PREFIX = "gsfox_read:";
